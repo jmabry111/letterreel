@@ -5,3 +5,5 @@
 README.md
 bin
 dist
+.env
+.claude
