@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "letterreel/letters",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "LetterReel Letters",
 	"category": "design",
 	"icon": "format-image",
@@ -19,6 +19,7 @@
 		"maxSize": { "type": "number", "default": 208 },
 		"outline": { "type": "boolean", "default": true },
 		"outlineWidth": { "type": "number", "default": 1.5 },
+		"outlineColor": { "type": "string", "default": "" },
 		"backdropColor": { "type": "string", "default": "#000000" },
 		"animate": { "type": "boolean", "default": true }
 	},

@@ -4,7 +4,7 @@ Tags: block, typography, image, hero, animation
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ LetterReel adds one block, **LetterReel Letters**: a big word or short title whe
 * **Focal points:** drag a dot on each photo to choose what shows inside the letters.
 * **Always fits:** the word is sized from the width of its container, so it stays on one line from phones to wide screens. You set the largest size.
 * **Motion that respects visitors:** the letters rise in one after another, then the photos drift slowly. Animation can be switched off, and it is always off for visitors whose device asks for reduced motion.
-* **Accessible:** screen readers read the word itself, not one letter at a time. You choose the heading level (or a plain paragraph). Text colour, outline and the colour behind the photos are all yours to set, so you can keep contrast checkers happy.
+* **Accessible:** screen readers read the word itself, not one letter at a time. You choose the heading level (or a plain paragraph). Text color, outline and the color behind the photos are all yours to set, so you can keep contrast checkers happy.
 * **Font:** uses the bundled Alfa Slab One, a heavy slab serif that shows a lot of each photo, or your theme's heading font.
 * **No settings page, no tracking, no external requests.** Everything is served from your own site.
 
@@ -37,11 +37,19 @@ Any length fits on one line, but the text gets smaller as it gets longer. One wo
 
 = Which photos work best? =
 
-Bright, colourful photos with the subject near the middle. Each letter only shows a narrow slice, so busy or dark photos can be hard to read.
+Bright, colorful photos with the subject near the middle. Each letter only shows a narrow slice, so busy or dark photos can be hard to read.
 
 = Why does an accessibility checker complain about the letters? =
 
-Checkers cannot see the photos. They compare the text colour (Styles tab) with **Colour behind the photos** (Appearance panel). Choose two colours that contrast, for example yellow text with black behind the photos.
+Checkers cannot see the photos. They compare the text color (Styles tab) with **Color behind the photos** (Appearance panel). Choose two colors that contrast, for example yellow text with black behind the photos.
+
+= Can the outline be a different color from the letters? =
+
+Yes. Turn on **Outline the letters** in the Appearance panel and pick an **Outline color**. Leave it empty and the outline uses the block text color (Styles tab > Color > Text), as in version 1.0.
+
+= Can I make some letters small and raised, like a trademark sign? =
+
+Yes. In **Big word**, put them inside `<sup></sup>` (raised) or `<sub></sub>` (lowered), for example `Show<sup>TM</sup>` or `H<sub>2</sub>O`. They are drawn at half size with the same photos and outline. Other HTML is ignored.
 
 = Can I turn off the animation? =
 
@@ -63,14 +71,22 @@ Not for this block: screen readers read the word, and the photos are decoration 
 
 == Changelog ==
 
+= 1.1.0 =
+* New: **Outline color** setting, so the outline can differ from the text color. Existing blocks are unchanged (empty means the text color).
+* New: `<sup>` and `<sub>` in the word make letters small and raised or lowered (for example `Show<sup>TM</sup>`). Screen readers get them too. Other HTML is still removed.
+* Fix: colors from a theme palette that are CSS variables (for example Kadence's) now work for **Color behind the photos** on the front end; before, they fell back to black.
+
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds an Outline color setting and support for <sup>/<sub> in the word. Existing blocks look the same.
 
 = 1.0.0 =
 First release.
 
 == Credits ==
 
-Alfa Slab One by JM Solé (jmsole.cl), licensed under the SIL Open Font License 1.1. The licence is included in `fonts/OFL.txt`.
+Alfa Slab One by JM Solé (jmsole.cl), licensed under the SIL Open Font License 1.1. The license is included in `fonts/OFL.txt`.

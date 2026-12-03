@@ -23,6 +23,49 @@
 		return Array.from( text || '' );
 	}
 
+	// Same rules as letterreel_segments() in PHP: keep <sup>/<sub>, drop any other HTML, decode &amp; etc.
+	function segments( text ) {
+		var out = [];
+		var kind = '';
+		var decoder = document.createElement( 'textarea' );
+		String( text || '' )
+			.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
+			.split( /(<\/?(?:sup|sub)\s*>)/i )
+			.forEach( function ( part, i ) {
+				if ( i % 2 ) {
+					kind = part.charAt( 1 ) === '/' ? '' : part.replace( /[<>\s]/g, '' ).toLowerCase();
+					return;
+				}
+				decoder.innerHTML = part.replace( /<[^>]*>/g, '' );
+				chars( decoder.value ).forEach( function ( ch ) {
+					out.push( { c: ch, k: kind } );
+				} );
+			} );
+		while ( out.length && out[ 0 ].c === ' ' ) {
+			out.shift();
+		}
+		while ( out.length && out[ out.length - 1 ].c === ' ' ) {
+			out.pop();
+		}
+		return out;
+	}
+
+	// Screen-reader copy of the word, with <sup>/<sub> kept.
+	function segmentNodes( segs ) {
+		var nodes = [];
+		var run = null;
+		segs.forEach( function ( s ) {
+			if ( ! run || run.k !== s.k ) {
+				run = { k: s.k, text: '' };
+				nodes.push( run );
+			}
+			run.text += s.c;
+		} );
+		return nodes.map( function ( r, i ) {
+			return r.k ? el( r.k, { key: i }, r.text ) : r.text;
+		} );
+	}
+
 	function clamp01( v, fallback ) {
 		var n = parseFloat( v );
 		return isNaN( n ) ? fallback : Math.max( 0, Math.min( 1, n ) );
@@ -77,9 +120,9 @@
 					return;
 				}
 				var doc = node.ownerDocument;
-				var cancelled = false;
+				var canceled = false;
 				function measure() {
-					if ( cancelled ) {
+					if ( canceled ) {
 						return;
 					}
 					var line = node.querySelector( '.letterreel__line' );
@@ -98,7 +141,7 @@
 					measure();
 				}
 				return function () {
-					cancelled = true;
+					canceled = true;
 				};
 			},
 			[ a.text, a.fontSource, a.level ]
@@ -154,9 +197,12 @@
 		} );
 		var letters = [];
 		var li = 0;
-		chars( a.text ).forEach( function ( ch, k ) {
+		var segs = segments( a.text );
+		segs.forEach( function ( seg, k ) {
+			var ch = seg.c;
+			var mod = seg.k ? ' letterreel__letter--' + seg.k : '';
 			if ( ch === ' ' ) {
-				letters.push( el( 'span', { key: 's' + k, className: 'letterreel__space' }, ' ' ) );
+				letters.push( el( 'span', { key: 's' + k, className: 'letterreel__space' + mod }, ' ' ) );
 				return;
 			}
 			var style = { '--lr-i': li };
@@ -170,7 +216,7 @@
 				style[ '--lr-y' ] = Math.round( p.y * 100 ) + '%';
 				style.backgroundImage = 'url("' + p.url + '")';
 			}
-			letters.push( el( 'span', { key: k + ch, className: 'letterreel__letter', style: style }, ch ) );
+			letters.push( el( 'span', { key: k + ch, className: 'letterreel__letter' + mod, style: style }, ch ) );
 			li++;
 		} );
 
@@ -186,27 +232,36 @@
 		if ( a.animate ) {
 			classes.push( 'has-animation' );
 		}
-		var estimate = Math.max( 1, chars( a.text ).length * 0.6 ).toFixed( 3 );
+		var estimate = Math.max(
+			1,
+			segs.reduce( function ( sum, s ) {
+				return sum + ( s.k ? 0.3 : 0.6 );
+			}, 0 )
+		).toFixed( 3 );
+		var previewStyle = {
+			'--letterreel-w': width || estimate,
+			'--letterreel-max': ( a.maxSize || 208 ) + 'px',
+			'--letterreel-stroke': ( a.outlineWidth || 1.5 ) + 'px',
+			'--letterreel-backdrop': a.backdropColor || '#000000',
+		};
+		if ( a.outlineColor ) {
+			previewStyle[ '--letterreel-stroke-color' ] = a.outlineColor;
+		}
 		var blockProps = be.useBlockProps( {
 			ref: ref,
 			className: classes.join( ' ' ),
 			'data-letterreel-font': a.fontSource === 'theme' ? 'theme' : 'bundled',
-			style: {
-				'--letterreel-w': width || estimate,
-				'--letterreel-max': ( a.maxSize || 208 ) + 'px',
-				'--letterreel-stroke': ( a.outlineWidth || 1.5 ) + 'px',
-				'--letterreel-backdrop': a.backdropColor || '#000000',
-			},
+			style: previewStyle,
 		} );
 
 		var preview = el(
 			'div',
 			blockProps,
-			a.text
+			segs.length
 				? el(
 						Tag,
 						{ className: 'letterreel__word' },
-						el( 'span', { className: 'letterreel__sr' }, a.text ),
+						el( 'span', { className: 'letterreel__sr' }, segmentNodes( segs ) ),
 						el( 'span', { className: 'letterreel__line', 'aria-hidden': 'true' }, letters )
 				  )
 				: el( 'p', null, __( 'Type a word in the block settings.', 'jmabry111-letterreel' ) ),
@@ -268,7 +323,7 @@
 						__nextHasNoMarginBottom: true,
 						label: __( 'Big word', 'jmabry111-letterreel' ),
 						value: a.text,
-						help: __( 'Short works best: one word or a title of about 10 letters.', 'jmabry111-letterreel' ),
+						help: __( 'Short works best: one word or a title of about 10 letters. Put letters inside <sup></sup> or <sub></sub> to make them small and raised or lowered, for example Show<sup>TM</sup>.', 'jmabry111-letterreel' ),
 						onChange: function ( v ) {
 							set( { text: v } );
 						},
@@ -348,7 +403,7 @@
 					el( c.ToggleControl, {
 						__nextHasNoMarginBottom: true,
 						label: __( 'Outline the letters', 'jmabry111-letterreel' ),
-						help: __( 'Uses the block text colour (Styles tab).', 'jmabry111-letterreel' ),
+						help: __( 'Drawn in the outline color below, or the block text color (Styles tab) if none is picked.', 'jmabry111-letterreel' ),
 						checked: !! a.outline,
 						onChange: function ( v ) {
 							set( { outline: v } );
@@ -367,6 +422,23 @@
 								},
 						  } )
 						: null,
+					a.outline
+						? el( c.BaseControl, {
+								__nextHasNoMarginBottom: true,
+								id: 'letterreel-outline-color',
+								label: __( 'Outline color', 'jmabry111-letterreel' ),
+								help: __( 'Leave empty to use the block text color. Clear it to go back.', 'jmabry111-letterreel' ),
+						  },
+								el( c.ColorPalette, {
+									colors: palette,
+									value: a.outlineColor || undefined,
+									clearable: true,
+									onChange: function ( v ) {
+										set( { outlineColor: v || '' } );
+									},
+								} )
+						  )
+						: null,
 					el( c.ToggleControl, {
 						__nextHasNoMarginBottom: true,
 						label: __( 'Animate', 'jmabry111-letterreel' ),
@@ -379,8 +451,8 @@
 					el( c.BaseControl, {
 						__nextHasNoMarginBottom: true,
 						id: 'letterreel-backdrop',
-						label: __( 'Colour behind the photos', 'jmabry111-letterreel' ),
-						help: __( 'Shows only where a photo does not cover a letter, but accessibility checkers compare the text colour with it. Pick a colour that contrasts with the text colour.', 'jmabry111-letterreel' ),
+						label: __( 'Color behind the photos', 'jmabry111-letterreel' ),
+						help: __( 'Shows only where a photo does not cover a letter, but accessibility checkers compare the text color with it. Pick a color that contrasts with the text color.', 'jmabry111-letterreel' ),
 					},
 						el( c.ColorPalette, {
 							colors: palette,

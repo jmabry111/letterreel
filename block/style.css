@@ -24,7 +24,8 @@
 	--letterreel-w: 4;            /* width of the word in em (set by the block) */
 	--letterreel-max: 208px;      /* largest font size */
 	--letterreel-stroke: 1.5px;   /* outline width */
-	--letterreel-backdrop: #000;  /* colour behind the photos (what contrast checkers measure) */
+	/* --letterreel-stroke-color: outline color, set by the block only when chosen (else the text color) */
+	--letterreel-backdrop: #000;  /* color behind the photos (what contrast checkers measure) */
 	container-type: inline-size;
 	box-sizing: border-box;
 }
@@ -52,8 +53,19 @@
 .wp-block-letterreel-letters .letterreel__space {
 	white-space: pre;
 }
+/* Letters typed inside <sup> or <sub>: half size, raised or lowered */
+.wp-block-letterreel-letters .letterreel__letter--sup,
+.wp-block-letterreel-letters .letterreel__letter--sub {
+	font-size: 0.5em;
+}
+.wp-block-letterreel-letters .letterreel__letter--sup {
+	vertical-align: top;
+}
+.wp-block-letterreel-letters .letterreel__letter--sub {
+	vertical-align: -0.35em;
+}
 .wp-block-letterreel-letters.has-outline .letterreel__letter {
-	-webkit-text-stroke: var(--letterreel-stroke) currentColor;
+	-webkit-text-stroke: var(--letterreel-stroke) var(--letterreel-stroke-color, currentColor);
 }
 
 /* Photos inside the letters */
